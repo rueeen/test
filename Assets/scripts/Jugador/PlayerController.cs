@@ -6,6 +6,7 @@ public class PlayerController : MonoBehaviour
 {
     // variables movimiento
     [Header("Movimiento")]
+    [Tooltip("Velocidad horizontal máxima")]
     public float velocidadMovimiento = 7f;
     [Tooltip("Unidades/s² para alcanzar la velocidad máxima en el suelo")]
     public float aceleracion = 70f;
@@ -13,12 +14,16 @@ public class PlayerController : MonoBehaviour
     public float desaceleracion = 90f;
     [Tooltip("Multiplicador de control en el aire (0-1)")]
     [Range(0f, 1f)] public float controlAereo = 0.8f;
+    [Tooltip("Hacia dónde mira el personaje")]
     public bool mirandoDerecha = true;
 
     // variables salto
     [Header("Salto")]
+    [Tooltip("Capas que cuentan como suelo")]
     public LayerMask layerSuelo;
+    [Tooltip("Punto a los pies desde donde se comprueba el suelo")]
     public Transform controlSuelo;
+    [Tooltip("Radio de la comprobación de suelo")]
     public float rangoColision = 0.2f;
     [Tooltip("Velocidad vertical inicial del salto")]
     public float velocidadSalto = 16f;
@@ -28,6 +33,7 @@ public class PlayerController : MonoBehaviour
     public float multiplicadorCaida = 1.6f;
     [Tooltip("Multiplicador de gravedad al soltar el botón mientras sube (salto corto)")]
     public float multiplicadorSaltoCorto = 2.5f;
+    [Tooltip("Velocidad máxima de caída")]
     public float velocidadCaidaMaxima = 22f;
     [Tooltip("Segundos en los que aún se puede saltar tras dejar el suelo")]
     public float coyoteTime = 0.1f;
@@ -35,8 +41,15 @@ public class PlayerController : MonoBehaviour
     public float jumpBuffer = 0.12f;
 
     [Header("Estado (solo lectura)")]
+    [Tooltip("Dirección horizontal leída del input (-1 a 1)")]
     public float direccionMovimiento;
+    [Tooltip("Si está tocando el suelo")]
     public bool enSuelo;
+
+    /// <summary>Falso mientras el control está bloqueado (daño) o desactivado (muerte, meta).</summary>
+    public bool PuedeControlar => !inputDesactivado && contadorBloqueo <= 0f;
+
+    public event System.Action OnSalto;
 
     private Rigidbody2D rb;
     private Animator animator;
@@ -48,6 +61,8 @@ public class PlayerController : MonoBehaviour
     private float contadorBuffer;
     private bool saltoMantenido;
     private float bloqueoSuelo;
+    private float contadorBloqueo;
+    private bool inputDesactivado;
 
     private static readonly int ParamSpeed = Animator.StringToHash("Speed");
     private static readonly int ParamVelY = Animator.StringToHash("VelY");
@@ -71,7 +86,17 @@ public class PlayerController : MonoBehaviour
     // Input y temporizadores: cada frame
     private void Update()
     {
-        if (moverAction == null || saltarAction == null) return;
+        if (moverAction == null || saltarAction == null || ControlTiempo.EnPausa) return;
+
+        if (contadorBloqueo > 0f) contadorBloqueo -= Time.deltaTime;
+        if (!PuedeControlar)
+        {
+            direccionMovimiento = 0f;
+            saltoMantenido = false;
+            contadorBuffer = 0f;
+            ActualizarAnimator();
+            return;
+        }
 
         direccionMovimiento = moverAction.ReadValue<Vector2>().x;
         saltoMantenido = saltarAction.IsPressed();
@@ -95,9 +120,26 @@ public class PlayerController : MonoBehaviour
         if (enSuelo) contadorCoyote = coyoteTime;
         else contadorCoyote -= Time.fixedDeltaTime;
 
-        Caminar();
+        // Durante el bloqueo por daño no se frena, para que el empuje se note
+        if (contadorBloqueo <= 0f) Caminar();
         Saltar();
         AjustarGravedad();
+    }
+
+    /// <summary>Quita el control al jugador durante unos segundos (por ejemplo, al recibir daño).</summary>
+    public void BloquearControl(float segundos)
+    {
+        contadorBloqueo = Mathf.Max(contadorBloqueo, segundos);
+    }
+
+    /// <summary>Desactiva o reactiva el input del jugador (muerte, fin de nivel).</summary>
+    public void DesactivarInput(bool desactivar)
+    {
+        inputDesactivado = desactivar;
+        if (!desactivar) return;
+        direccionMovimiento = 0f;
+        saltoMantenido = false;
+        contadorBuffer = 0f;
     }
 
     private void Caminar()
@@ -119,6 +161,7 @@ public class PlayerController : MonoBehaviour
             contadorCoyote = 0f; // evita un segundo salto en el mismo intervalo
             enSuelo = false;
             bloqueoSuelo = 0.1f;
+            OnSalto?.Invoke();
         }
     }
 
