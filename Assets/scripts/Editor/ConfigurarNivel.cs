@@ -407,82 +407,102 @@ public static class ConfigurarNivel
         var p = new Prefabs();
 
         // Caracol
-        var caracol = NuevoEnemigo<EnemigoCaracol>("Caracol", capaEnemigos, controladores["Caracol"], material, sinFriccion, 3f);
-        var cajaCaracol = caracol.AddComponent<BoxCollider2D>();
-        cajaCaracol.size = new Vector2(1.6f, 1.3f);
-        cajaCaracol.offset = new Vector2(0f, 0.65f);
-        var datosCaracol = caracol.GetComponent<EnemigoCaracol>();
-        datosCaracol.capaSuelo = mascaraSuelo;
-        datosCaracol.vidaMaxima = 2;
-        p.caracol = GuardarPrefab(caracol, RutaPrefabs + "Enemigos/Caracol.prefab");
+        p.caracol = ObtenerPrefab(RutaPrefabs + "Enemigos/Caracol.prefab", () =>
+        {
+            var caracol = NuevoEnemigo<EnemigoCaracol>("Caracol", capaEnemigos, controladores["Caracol"], material, sinFriccion, 3f);
+            var cajaCaracol = caracol.AddComponent<BoxCollider2D>();
+            cajaCaracol.size = new Vector2(1.6f, 1.3f);
+            cajaCaracol.offset = new Vector2(0f, 0.65f);
+            var datosCaracol = caracol.GetComponent<EnemigoCaracol>();
+            datosCaracol.capaSuelo = mascaraSuelo;
+            datosCaracol.vidaMaxima = 2;
+            return caracol;
+        });
 
         // Jabalí
-        var jabali = NuevoEnemigo<EnemigoJabali>("Jabali", capaEnemigos, controladores["Jabali"], material, sinFriccion, 5f);
-        var cajaJabali = jabali.AddComponent<BoxCollider2D>();
-        cajaJabali.size = new Vector2(2.3f, 1.5f);
-        cajaJabali.offset = new Vector2(-0.1f, 0.75f);
-        var datosJabali = jabali.GetComponent<EnemigoJabali>();
-        datosJabali.capaSuelo = mascaraSuelo;
-        datosJabali.capaJugador = mascaraJugador;
-        datosJabali.vidaMaxima = 3;
-        p.jabali = GuardarPrefab(jabali, RutaPrefabs + "Enemigos/Jabali.prefab");
+        p.jabali = ObtenerPrefab(RutaPrefabs + "Enemigos/Jabali.prefab", () =>
+        {
+            var jabali = NuevoEnemigo<EnemigoJabali>("Jabali", capaEnemigos, controladores["Jabali"], material, sinFriccion, 5f);
+            var cajaJabali = jabali.AddComponent<BoxCollider2D>();
+            cajaJabali.size = new Vector2(2.3f, 1.5f);
+            cajaJabali.offset = new Vector2(-0.1f, 0.75f);
+            var datosJabali = jabali.GetComponent<EnemigoJabali>();
+            datosJabali.capaSuelo = mascaraSuelo;
+            datosJabali.capaJugador = mascaraJugador;
+            datosJabali.vidaMaxima = 3;
+            return jabali;
+        });
 
         // Abeja
-        var abeja = NuevoEnemigo<EnemigoAbeja>("Abeja", capaEnemigos, controladores["Abeja"], material, sinFriccion, 1f);
-        abeja.GetComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Kinematic;
-        var circuloAbeja = abeja.AddComponent<CircleCollider2D>();
-        circuloAbeja.isTrigger = true;
-        circuloAbeja.radius = 0.6f;
-        circuloAbeja.offset = new Vector2(0f, -0.1f);
-        var datosAbeja = abeja.GetComponent<EnemigoAbeja>();
-        datosAbeja.capaSuelo = mascaraSuelo;
-        datosAbeja.capaJugador = mascaraJugador;
-        datosAbeja.vidaMaxima = 1;
-        datosAbeja.estadoMuerte = "Golpe";
-        p.abeja = GuardarPrefab(abeja, RutaPrefabs + "Enemigos/Abeja.prefab");
+        p.abeja = ObtenerPrefab(RutaPrefabs + "Enemigos/Abeja.prefab", () =>
+        {
+            var abeja = NuevoEnemigo<EnemigoAbeja>("Abeja", capaEnemigos, controladores["Abeja"], material, sinFriccion, 1f);
+            abeja.GetComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Kinematic;
+            var circuloAbeja = abeja.AddComponent<CircleCollider2D>();
+            circuloAbeja.isTrigger = true;
+            circuloAbeja.radius = 0.6f;
+            circuloAbeja.offset = new Vector2(0f, -0.1f);
+            var datosAbeja = abeja.GetComponent<EnemigoAbeja>();
+            datosAbeja.capaSuelo = mascaraSuelo;
+            datosAbeja.capaJugador = mascaraJugador;
+            datosAbeja.vidaMaxima = 1;
+            datosAbeja.estadoMuerte = "Golpe";
+            return abeja;
+        });
 
         // Moneda
-        var moneda = new GameObject("Moneda");
-        moneda.AddComponent<CircleCollider2D>().radius = 0.4f;
-        moneda.AddComponent<Moneda>();
-        moneda.AddComponent<Flotacion>();
-        NuevoVisual("Visual", moneda.transform, SpriteTile("Tiles_424"), material, "Decoracion", 50, new Vector3(0f, 0.5f, 0f), 1.6f);
-        p.moneda = GuardarPrefab(moneda, RutaPrefabs + "Coleccionables/Moneda.prefab");
+        p.moneda = ObtenerPrefab(RutaPrefabs + "Coleccionables/Moneda.prefab", () =>
+        {
+            var moneda = new GameObject("Moneda");
+            moneda.AddComponent<CircleCollider2D>().radius = 0.4f;
+            moneda.AddComponent<Moneda>();
+            moneda.AddComponent<Flotacion>();
+            NuevoVisual("Visual", moneda.transform, SpriteTile("Tiles_424"), material, "Decoracion", 50, new Vector3(0f, 0.5f, 0f), 1.6f);
+            return moneda;
+        });
 
         // Corazón (poción roja del pack)
-        var corazon = new GameObject("CorazonVida");
-        corazon.AddComponent<CircleCollider2D>().radius = 0.45f;
-        corazon.AddComponent<CorazonVida>();
-        corazon.AddComponent<Flotacion>().velocidadGiro = 0f;
-        NuevoVisual("Visual", corazon.transform, SpriteTile("Tiles_445"), material, "Decoracion", 50, new Vector3(0f, 0.6f, 0f), 1.5f);
-        p.corazon = GuardarPrefab(corazon, RutaPrefabs + "Coleccionables/CorazonVida.prefab");
+        p.corazon = ObtenerPrefab(RutaPrefabs + "Coleccionables/CorazonVida.prefab", () =>
+        {
+            var corazon = new GameObject("CorazonVida");
+            corazon.AddComponent<CircleCollider2D>().radius = 0.45f;
+            corazon.AddComponent<CorazonVida>();
+            corazon.AddComponent<Flotacion>().velocidadGiro = 0f;
+            NuevoVisual("Visual", corazon.transform, SpriteTile("Tiles_445"), material, "Decoracion", 50, new Vector3(0f, 0.6f, 0f), 1.5f);
+            return corazon;
+        });
 
         // Checkpoint: piedra con una runa que se ilumina
-        var checkpoint = new GameObject("Checkpoint");
-        var cajaCheckpoint = checkpoint.AddComponent<BoxCollider2D>();
-        cajaCheckpoint.size = new Vector2(1.6f, 3f);
-        cajaCheckpoint.offset = new Vector2(0f, 1.5f);
-        var piedra = NuevoVisual("Piedra", checkpoint.transform, SpriteRocas("Props-Rocks_25"), material, "Decoracion", 20, Vector3.zero, 1f);
-        ApoyarEnSuelo(piedra);
-        var runa = NuevoVisual("Runa", checkpoint.transform, SpriteRocas("Props-Rocks_48"), material, "Decoracion", 21, Vector3.zero, 0.75f);
-        runa.transform.localPosition = piedra.bounds.center - runa.bounds.center;
-        var datosCheckpoint = checkpoint.AddComponent<Checkpoint>();
-        datosCheckpoint.spriteRenderer = runa;
-        datosCheckpoint.colorInactivo = new Color(0.25f, 0.25f, 0.3f, 1f);
-        p.checkpoint = GuardarPrefab(checkpoint, RutaPrefabs + "Nivel/Checkpoint.prefab");
+        p.checkpoint = ObtenerPrefab(RutaPrefabs + "Nivel/Checkpoint.prefab", () =>
+        {
+            var checkpoint = new GameObject("Checkpoint");
+            var cajaCheckpoint = checkpoint.AddComponent<BoxCollider2D>();
+            cajaCheckpoint.size = new Vector2(1.6f, 3f);
+            cajaCheckpoint.offset = new Vector2(0f, 1.5f);
+            var piedra = NuevoVisual("Piedra", checkpoint.transform, SpriteRocas("Props-Rocks_25"), material, "Decoracion", 20, Vector3.zero, 1f);
+            ApoyarEnSuelo(piedra);
+            var runa = NuevoVisual("Runa", checkpoint.transform, SpriteRocas("Props-Rocks_48"), material, "Decoracion", 21, Vector3.zero, 0.75f);
+            runa.transform.localPosition = piedra.bounds.center - runa.bounds.center;
+            var datosCheckpoint = checkpoint.AddComponent<Checkpoint>();
+            datosCheckpoint.spriteRenderer = runa;
+            datosCheckpoint.colorInactivo = new Color(0.25f, 0.25f, 0.3f, 1f);
+            return checkpoint;
+        });
 
         // Meta: cofre de 2x2 tiles que se abre
-        var meta = new GameObject("MetaNivel");
-        var cajaMeta = meta.AddComponent<BoxCollider2D>();
-        cajaMeta.size = new Vector2(2f, 2.5f);
-        cajaMeta.offset = new Vector2(0f, 1.25f);
-        var datosMeta = meta.AddComponent<MetaNivel>();
-        datosMeta.visualCerrado = NuevoCofre("Cerrado", meta.transform, SpritesCofreCerrado, material);
-        datosMeta.visualAbierto = NuevoCofre("Abierto", meta.transform, SpritesCofreAbierto, material);
-        datosMeta.visualAbierto.SetActive(false);
-        p.meta = GuardarPrefab(meta, RutaPrefabs + "Nivel/MetaNivel.prefab");
+        p.meta = ObtenerPrefab(RutaPrefabs + "Nivel/MetaNivel.prefab", () =>
+        {
+            var meta = new GameObject("MetaNivel");
+            var cajaMeta = meta.AddComponent<BoxCollider2D>();
+            cajaMeta.size = new Vector2(2f, 2.5f);
+            cajaMeta.offset = new Vector2(0f, 1.25f);
+            var datosMeta = meta.AddComponent<MetaNivel>();
+            datosMeta.visualCerrado = NuevoCofre("Cerrado", meta.transform, SpritesCofreCerrado, material);
+            datosMeta.visualAbierto = NuevoCofre("Abierto", meta.transform, SpritesCofreAbierto, material);
+            datosMeta.visualAbierto.SetActive(false);
+            return meta;
+        });
 
-        resumen.AppendLine("- Prefabs en " + RutaPrefabs + " (Enemigos, Coleccionables, Nivel)");
         return p;
     }
 
@@ -548,10 +568,16 @@ public static class ConfigurarNivel
         return cofre;
     }
 
-    private static GameObject GuardarPrefab(GameObject temporal, string ruta)
+    /// <summary>Devuelve el prefab si ya existe (respeta los cambios hechos a mano); si no, lo crea.</summary>
+    private static GameObject ObtenerPrefab(string ruta, System.Func<GameObject> crear)
     {
+        var existente = AssetDatabase.LoadAssetAtPath<GameObject>(ruta);
+        if (existente != null) return existente;
+
+        var temporal = crear();
         var prefab = PrefabUtility.SaveAsPrefabAsset(temporal, ruta);
         Object.DestroyImmediate(temporal);
+        resumen.AppendLine("- Prefab creado: " + ruta);
         return prefab;
     }
 
