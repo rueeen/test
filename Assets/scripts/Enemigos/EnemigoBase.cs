@@ -64,9 +64,10 @@ public abstract class EnemigoBase : MonoBehaviour, IDaniable
         vidaActual = vidaMaxima;
     }
 
-    protected virtual void Update()
+    // Toda la lógica de los enemigos va en el paso fijo de física
+    protected virtual void FixedUpdate()
     {
-        if (contadorAturdido > 0f) contadorAturdido -= Time.deltaTime;
+        if (contadorAturdido > 0f) contadorAturdido -= Time.fixedDeltaTime;
     }
 
     public void RecibirDanio(int cantidad, Vector2 origen)

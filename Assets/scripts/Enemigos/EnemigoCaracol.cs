@@ -30,18 +30,17 @@ public class EnemigoCaracol : EnemigoBase
         Reproducir("Caminar");
     }
 
-    protected override void Update()
+    protected override void FixedUpdate()
     {
-        base.Update();
-        if (Muerto || !Escondido) return;
+        base.FixedUpdate();
+        if (Muerto) return;
 
-        contadorEscondido -= Time.deltaTime;
-        if (!Escondido) Reproducir("Caminar");
-    }
-
-    private void FixedUpdate()
-    {
-        if (Muerto || Aturdido) return;
+        if (Escondido)
+        {
+            contadorEscondido -= Time.fixedDeltaTime;
+            if (!Escondido) Reproducir("Caminar");
+        }
+        if (Aturdido) return;
 
         if (Escondido)
         {

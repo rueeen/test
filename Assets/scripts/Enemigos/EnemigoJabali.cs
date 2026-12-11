@@ -42,14 +42,10 @@ public class EnemigoJabali : EnemigoBase
         Reproducir("Caminar");
     }
 
-    protected override void Update()
+    protected override void FixedUpdate()
     {
-        base.Update();
-        if (temporizador > 0f) temporizador -= Time.deltaTime;
-    }
-
-    private void FixedUpdate()
-    {
+        base.FixedUpdate();
+        if (temporizador > 0f) temporizador -= Time.fixedDeltaTime;
         if (Muerto || Aturdido) return;
 
         switch (estado)

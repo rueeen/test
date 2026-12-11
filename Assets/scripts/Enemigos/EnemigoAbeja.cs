@@ -45,15 +45,11 @@ public class EnemigoAbeja : EnemigoBase
         Reproducir("Volar");
     }
 
-    protected override void Update()
+    protected override void FixedUpdate()
     {
-        base.Update();
-        if (temporizador > 0f) temporizador -= Time.deltaTime;
-        if (contadorAtaque > 0f) contadorAtaque -= Time.deltaTime;
-    }
-
-    private void FixedUpdate()
-    {
+        base.FixedUpdate();
+        if (temporizador > 0f) temporizador -= Time.fixedDeltaTime;
+        if (contadorAtaque > 0f) contadorAtaque -= Time.fixedDeltaTime;
         if (Muerto) return;
         if (Aturdido)
         {
