@@ -55,7 +55,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 1
+    filterMode: 0
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -69,7 +69,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 100
+  spritePixelsToUnits: 16
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -93,7 +93,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -131,15 +131,15 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Walk-Base-Sheet_0
+      name: Walk-Base-Sheet_1
       rect:
         serializedVersion: 2
-        x: 1
+        x: 48
         y: 0
-        width: 43
-        height: 28
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        width: 48
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -153,15 +153,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Walk-Base-Sheet_1
+      name: Walk-Base-Sheet_2
       rect:
         serializedVersion: 2
-        x: 48
+        x: 96
         y: 0
-        width: 44
-        height: 27
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        width: 48
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -175,15 +175,15 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Walk-Base-Sheet_2
+      name: Walk-Base-Sheet_0
       rect:
         serializedVersion: 2
-        x: 95
-        y: 6
-        width: 6
-        height: 7
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 0
+        y: 0
+        width: 48
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -200,12 +200,12 @@ TextureImporter:
       name: Walk-Base-Sheet_3
       rect:
         serializedVersion: 2
-        x: 100
+        x: 144
         y: 0
-        width: 40
-        height: 28
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        width: 48
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -222,12 +222,12 @@ TextureImporter:
       name: Walk-Base-Sheet_4
       rect:
         serializedVersion: 2
-        x: 144
+        x: 192
         y: 0
-        width: 44
-        height: 28
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        width: 48
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -244,12 +244,12 @@ TextureImporter:
       name: Walk-Base-Sheet_5
       rect:
         serializedVersion: 2
-        x: 196
+        x: 240
         y: 0
-        width: 40
-        height: 27
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        width: 48
+        height: 32
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -262,33 +262,11 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
-    - serializedVersion: 2
-      name: Walk-Base-Sheet_6
-      rect:
-        serializedVersion: 2
-        x: 244
-        y: 0
-        width: 40
-        height: 28
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: d1cb2cf5bf5cb21c0800000000000000
-      internalID: -4527307316956840931
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
     outline: []
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 38312be685a322548a77327e62201181
     internalID: 0
     vertices: []
     indices: 
@@ -298,13 +276,12 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Walk-Base-Sheet_0: 5836472266322616033
-      Walk-Base-Sheet_1: -1571826158604241897
-      Walk-Base-Sheet_2: -5512044103776306744
+      Walk-Base-Sheet_0: -5512044103776306744
+      Walk-Base-Sheet_1: 5836472266322616033
+      Walk-Base-Sheet_2: -1571826158604241897
       Walk-Base-Sheet_3: 3562098795564424677
       Walk-Base-Sheet_4: 2330116269662325348
       Walk-Base-Sheet_5: -7074522167105554519
-      Walk-Base-Sheet_6: -4527307316956840931
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -8,10 +8,10 @@ using UnityEngine;
 public class MetaNivel : MonoBehaviour
 {
     [Header("Aspecto")]
-    [Tooltip("Sprite que se muestra al llegar (opcional, por ejemplo un cofre abierto)")]
-    public Sprite spriteAlcanzada;
-    [Tooltip("Renderer de la meta (opcional)")]
-    public SpriteRenderer spriteRenderer;
+    [Tooltip("Visual antes de llegar (por ejemplo, el cofre cerrado)")]
+    public GameObject visualCerrado;
+    [Tooltip("Visual al llegar (por ejemplo, el cofre abierto)")]
+    public GameObject visualAbierto;
 
     public static event Action OnMetaAlcanzada;
 
@@ -20,7 +20,13 @@ public class MetaNivel : MonoBehaviour
     private void Awake()
     {
         GetComponent<Collider2D>().isTrigger = true;
-        if (spriteRenderer == null) spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+        MostrarAbierto(false);
+    }
+
+    private void MostrarAbierto(bool abierto)
+    {
+        if (visualCerrado != null) visualCerrado.SetActive(!abierto);
+        if (visualAbierto != null) visualAbierto.SetActive(abierto);
     }
 
     private void OnTriggerEnter2D(Collider2D otro)
@@ -33,7 +39,7 @@ public class MetaNivel : MonoBehaviour
 
         alcanzada = true;
         controller.DesactivarInput(true);
-        if (spriteRenderer != null && spriteAlcanzada != null) spriteRenderer.sprite = spriteAlcanzada;
+        MostrarAbierto(true);
 
         OnMetaAlcanzada?.Invoke();
         if (GestorNivel.Instancia != null) GestorNivel.Instancia.CompletarNivel();
