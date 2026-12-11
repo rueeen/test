@@ -38,8 +38,23 @@ TagManager:
   - 
   - 
   m_SortingLayers:
+  - name: Fondo
+    uniqueID: 35743752
+    locked: 0
+  - name: Suelo
+    uniqueID: 1931229320
+    locked: 0
+  - name: Decoracion
+    uniqueID: 933700553
+    locked: 0
   - name: Default
     uniqueID: 0
+    locked: 0
+  - name: Personaje
+    uniqueID: 1664479103
+    locked: 0
+  - name: PrimerPlano
+    uniqueID: 471009497
     locked: 0
   m_RenderingLayers:
   - Default
