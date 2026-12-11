@@ -31,6 +31,7 @@ public static class ConfigurarNivel
     private const string RutaPrefabs = "Assets/Prefabs/";
     private const string RutaGenerados = "Assets/sprites/Generados/";
     private const string RutaSinFriccion = "Assets/Physics/PlayerSinFriccion.physicsMaterial2D";
+    private const string RutaMaterialPolvo = "Assets/Materials/Polvo.mat";
     private const string NombreTilemapAntiguo = "Tilemap (antiguo, vacio)";
     private const int Ppu = 16;
 
@@ -312,6 +313,8 @@ public static class ConfigurarNivel
             EditorUtility.SetDirty(impulso);
         }
 
+        ConfigurarPolvo(jugador);
+
         var camara = Object.FindFirstObjectByType<CinemachineCamera>();
         if (camara != null)
         {
@@ -319,7 +322,73 @@ public static class ConfigurarNivel
             escucha.Use2DDistance = true;
             EditorUtility.SetDirty(escucha);
         }
-        resumen.AppendLine("- Player: tag Player, capa Jugador, VidaJugador, AtaqueJugador, CinemachineImpulseSource; ImpulseListener en la cámara");
+        resumen.AppendLine("- Player: tag Player, capa Jugador, VidaJugador, AtaqueJugador, PolvoJugador, CinemachineImpulseSource; ImpulseListener en la cámara");
+    }
+
+    private static void ConfigurarPolvo(GameObject jugador)
+    {
+        var polvo = Asegurar<PolvoJugador>(jugador);
+        if (polvo.particulas != null) return;
+
+        var go = new GameObject("Polvo");
+        go.transform.SetParent(jugador.transform, false);
+        Undo.RegisterCreatedObjectUndo(go, "Crear polvo");
+        var ps = go.AddComponent<ParticleSystem>();
+
+        var principal = ps.main;
+        principal.duration = 1f;
+        principal.loop = true;
+        principal.playOnAwake = true;
+        principal.startLifetime = new ParticleSystem.MinMaxCurve(0.25f, 0.45f);
+        principal.startSpeed = new ParticleSystem.MinMaxCurve(0.8f, 2.2f);
+        principal.startSize = new ParticleSystem.MinMaxCurve(0.12f, 0.28f);
+        principal.startColor = new Color(0.86f, 0.8f, 0.64f, 0.85f);
+        principal.gravityModifier = -0.1f;
+        principal.simulationSpace = ParticleSystemSimulationSpace.World;
+        principal.maxParticles = 60;
+
+        var emision = ps.emission;
+        emision.rateOverTime = 0f;
+
+        // Cono hacia arriba y abierto: el polvo sale hacia los lados
+        var forma = ps.shape;
+        forma.shapeType = ParticleSystemShapeType.Cone;
+        forma.rotation = new Vector3(-90f, 0f, 0f);
+        forma.angle = 75f;
+        forma.radius = 0.35f;
+
+        var gradiente = new Gradient();
+        gradiente.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                          new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0f, 1f) });
+        var color = ps.colorOverLifetime;
+        color.enabled = true;
+        color.color = gradiente;
+
+        var tamano = ps.sizeOverLifetime;
+        tamano.enabled = true;
+        tamano.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0.4f));
+
+        var renderer = go.GetComponent<ParticleSystemRenderer>();
+        renderer.sharedMaterial = MaterialPolvo();
+        renderer.sortingLayerName = "Personaje";
+        renderer.sortingOrder = 1;
+
+        polvo.particulas = ps;
+        EditorUtility.SetDirty(polvo);
+    }
+
+    private static Material MaterialPolvo()
+    {
+        var material = AssetDatabase.LoadAssetAtPath<Material>(RutaMaterialPolvo);
+        if (material != null) return material;
+
+        var shader = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
+        if (shader == null) return MaterialSprites();
+        AsegurarCarpeta("Assets/Materials/");
+        // Sin textura: cuadrados de color sólido, acordes al pixel art
+        material = new Material(shader);
+        AssetDatabase.CreateAsset(material, RutaMaterialPolvo);
+        return material;
     }
 
     // ───────────────────────── 5. Prefabs ─────────────────────────
@@ -490,11 +559,21 @@ public static class ConfigurarNivel
 
     private static void AsegurarGestorNivel()
     {
-        if (Object.FindFirstObjectByType<GestorNivel>() != null) return;
-        var go = new GameObject("GestorNivel");
-        go.AddComponent<GestorNivel>();
-        Undo.RegisterCreatedObjectUndo(go, "Crear GestorNivel");
-        resumen.AppendLine("- GestorNivel creado");
+        if (Object.FindFirstObjectByType<GestorNivel>() == null)
+        {
+            var go = new GameObject("GestorNivel");
+            go.AddComponent<GestorNivel>();
+            Undo.RegisterCreatedObjectUndo(go, "Crear GestorNivel");
+            resumen.AppendLine("- GestorNivel creado");
+        }
+        if (Object.FindFirstObjectByType<GestorAudio>() == null)
+        {
+            var go = new GameObject("GestorAudio");
+            go.AddComponent<AudioSource>().playOnAwake = false;
+            go.AddComponent<GestorAudio>();
+            Undo.RegisterCreatedObjectUndo(go, "Crear GestorAudio");
+            resumen.AppendLine("- GestorAudio creado (asigna los AudioClip en el Inspector)");
+        }
     }
 
     private static void CrearUI()

@@ -17,6 +17,10 @@ public class PlayerController : MonoBehaviour
     [Tooltip("Hacia dónde mira el personaje")]
     public bool mirandoDerecha = true;
 
+    [Header("Sprint")]
+    [Tooltip("Multiplicador de velocidad al mantener Sprint (se decide en el suelo y se mantiene en el aire)")]
+    public float multiplicadorSprint = 1.5f;
+
     // variables salto
     [Header("Salto")]
     [Tooltip("Capas que cuentan como suelo")]
@@ -45,17 +49,23 @@ public class PlayerController : MonoBehaviour
     public float direccionMovimiento;
     [Tooltip("Si está tocando el suelo")]
     public bool enSuelo;
+    [Tooltip("Si está corriendo con Sprint")]
+    public bool esprintando;
 
     /// <summary>Falso mientras el control está bloqueado (daño) o desactivado (muerte, meta).</summary>
     public bool PuedeControlar => !inputDesactivado && contadorBloqueo <= 0f;
 
     public event System.Action OnSalto;
+    public event System.Action OnAterrizaje;
+    /// <summary>Se lanza al darse la vuelta estando en el suelo.</summary>
+    public event System.Action OnCambioDireccion;
 
     private Rigidbody2D rb;
     private Animator animator;
     private SpriteRenderer spriteRenderer;
     private InputAction moverAction;
     private InputAction saltarAction;
+    private InputAction sprintAction;
 
     private float contadorCoyote;
     private float contadorBuffer;
@@ -63,6 +73,7 @@ public class PlayerController : MonoBehaviour
     private float bloqueoSuelo;
     private float contadorBloqueo;
     private bool inputDesactivado;
+    private bool sprintMantenido;
 
     private static readonly int ParamSpeed = Animator.StringToHash("Speed");
     private static readonly int ParamVelY = Animator.StringToHash("VelY");
@@ -77,6 +88,9 @@ public class PlayerController : MonoBehaviour
         saltarAction = InputSystem.actions?.FindAction("Jump");
         if (moverAction == null || saltarAction == null)
             Debug.LogError("PlayerController: faltan las acciones 'Move' o 'Jump' en las Input Actions del proyecto.", this);
+        sprintAction = InputSystem.actions?.FindAction("Sprint");
+        if (sprintAction == null)
+            Debug.LogError("PlayerController: falta la acción 'Sprint' en las Input Actions del proyecto.", this);
 
         rb.gravityScale = escalaGravedad;
         rb.interpolation = RigidbodyInterpolation2D.Interpolate;
@@ -93,6 +107,7 @@ public class PlayerController : MonoBehaviour
         {
             direccionMovimiento = 0f;
             saltoMantenido = false;
+            sprintMantenido = false;
             contadorBuffer = 0f;
             ActualizarAnimator();
             return;
@@ -100,6 +115,7 @@ public class PlayerController : MonoBehaviour
 
         direccionMovimiento = moverAction.ReadValue<Vector2>().x;
         saltoMantenido = saltarAction.IsPressed();
+        sprintMantenido = sprintAction != null && sprintAction.IsPressed();
 
         if (saltarAction.WasPressedThisFrame())
             contadorBuffer = jumpBuffer;
@@ -115,7 +131,11 @@ public class PlayerController : MonoBehaviour
     // Física: paso fijo
     private void FixedUpdate()
     {
+        bool estabaEnSuelo = enSuelo;
         EnSuelo();
+        if (enSuelo && !estabaEnSuelo) OnAterrizaje?.Invoke();
+        // El sprint solo empieza o termina en el suelo; en el aire se conserva el impulso
+        if (enSuelo) esprintando = sprintMantenido && Mathf.Abs(direccionMovimiento) > 0.01f;
 
         if (enSuelo) contadorCoyote = coyoteTime;
         else contadorCoyote -= Time.fixedDeltaTime;
@@ -139,12 +159,13 @@ public class PlayerController : MonoBehaviour
         if (!desactivar) return;
         direccionMovimiento = 0f;
         saltoMantenido = false;
+        sprintMantenido = false;
         contadorBuffer = 0f;
     }
 
     private void Caminar()
     {
-        float objetivo = direccionMovimiento * velocidadMovimiento;
+        float objetivo = direccionMovimiento * velocidadMovimiento * (esprintando ? multiplicadorSprint : 1f);
         float tasa = Mathf.Abs(objetivo) > 0.01f ? aceleracion : desaceleracion;
         if (!enSuelo) tasa *= controlAereo;
 
@@ -183,6 +204,7 @@ public class PlayerController : MonoBehaviour
     {
         mirandoDerecha = !mirandoDerecha;
         if (spriteRenderer != null) spriteRenderer.flipX = !mirandoDerecha;
+        if (enSuelo) OnCambioDireccion?.Invoke();
     }
 
     private void EnSuelo()
