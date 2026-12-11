@@ -1,86 +1,166 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+[RequireComponent(typeof(Rigidbody2D))]
 public class PlayerController : MonoBehaviour
 {
-    private Rigidbody2D rb;
     // variables movimiento
-    public float velocidadMovimiento = 5f;
-    public float direccionMovimiento;
+    [Header("Movimiento")]
+    public float velocidadMovimiento = 7f;
+    [Tooltip("Unidades/s² para alcanzar la velocidad máxima en el suelo")]
+    public float aceleracion = 70f;
+    [Tooltip("Unidades/s² para frenar en el suelo")]
+    public float desaceleracion = 90f;
+    [Tooltip("Multiplicador de control en el aire (0-1)")]
+    [Range(0f, 1f)] public float controlAereo = 0.8f;
     public bool mirandoDerecha = true;
 
     // variables salto
+    [Header("Salto")]
     public LayerMask layerSuelo;
     public Transform controlSuelo;
-    public float rangoColision;
-    public float velocidadSalto = 600.0f;
-    public bool puedoSaltar;
+    public float rangoColision = 0.2f;
+    [Tooltip("Velocidad vertical inicial del salto")]
+    public float velocidadSalto = 16f;
+    [Tooltip("Gravedad mientras sube con el botón pulsado")]
+    public float escalaGravedad = 4f;
+    [Tooltip("Multiplicador de gravedad al caer")]
+    public float multiplicadorCaida = 1.6f;
+    [Tooltip("Multiplicador de gravedad al soltar el botón mientras sube (salto corto)")]
+    public float multiplicadorSaltoCorto = 2.5f;
+    public float velocidadCaidaMaxima = 22f;
+    [Tooltip("Segundos en los que aún se puede saltar tras dejar el suelo")]
+    public float coyoteTime = 0.1f;
+    [Tooltip("Segundos que se recuerda una pulsación de salto antes de tocar el suelo")]
+    public float jumpBuffer = 0.12f;
 
+    [Header("Estado (solo lectura)")]
+    public float direccionMovimiento;
+    public bool enSuelo;
+
+    private Rigidbody2D rb;
+    private Animator animator;
+    private SpriteRenderer spriteRenderer;
     private InputAction moverAction;
     private InputAction saltarAction;
 
+    private float contadorCoyote;
+    private float contadorBuffer;
+    private bool saltoMantenido;
+    private float bloqueoSuelo;
 
-    public void Awake()
+    private static readonly int ParamSpeed = Animator.StringToHash("Speed");
+    private static readonly int ParamVelY = Animator.StringToHash("VelY");
+    private static readonly int ParamGrounded = Animator.StringToHash("Grounded");
+
+    private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
-        moverAction = InputSystem.actions.FindAction("Move");
-        saltarAction = InputSystem.actions.FindAction("Jump");
+        animator = GetComponent<Animator>();
+        spriteRenderer = GetComponent<SpriteRenderer>();
+        moverAction = InputSystem.actions?.FindAction("Move");
+        saltarAction = InputSystem.actions?.FindAction("Jump");
+        if (moverAction == null || saltarAction == null)
+            Debug.LogError("PlayerController: faltan las acciones 'Move' o 'Jump' en las Input Actions del proyecto.", this);
 
+        rb.gravityScale = escalaGravedad;
+        rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+        rb.freezeRotation = true;
     }
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    // Input y temporizadores: cada frame
+    private void Update()
     {
-        
+        if (moverAction == null || saltarAction == null) return;
+
+        direccionMovimiento = moverAction.ReadValue<Vector2>().x;
+        saltoMantenido = saltarAction.IsPressed();
+
+        if (saltarAction.WasPressedThisFrame())
+            contadorBuffer = jumpBuffer;
+        else
+            contadorBuffer -= Time.deltaTime;
+
+        if (direccionMovimiento > 0.01f && !mirandoDerecha) Voltear();
+        else if (direccionMovimiento < -0.01f && mirandoDerecha) Voltear();
+
+        ActualizarAnimator();
     }
 
-    // Update is called once per frame
-    void Update()
+    // Física: paso fijo
+    private void FixedUpdate()
     {
         EnSuelo();
-        Movimiento();
-    }
 
-    private void Movimiento()
-    {
-        direccionMovimiento = moverAction.ReadValue<Vector2>().x;
+        if (enSuelo) contadorCoyote = coyoteTime;
+        else contadorCoyote -= Time.fixedDeltaTime;
+
         Caminar();
-
-        if (puedoSaltar)
-        {
-            if (saltarAction.WasPressedThisFrame())
-            {
-                rb.AddForce(new Vector2(0, velocidadSalto));
-            }
-        }
+        Saltar();
+        AjustarGravedad();
     }
 
     private void Caminar()
     {
-        rb.linearVelocity = new Vector2(direccionMovimiento * velocidadMovimiento, rb.linearVelocity.y);
+        float objetivo = direccionMovimiento * velocidadMovimiento;
+        float tasa = Mathf.Abs(objetivo) > 0.01f ? aceleracion : desaceleracion;
+        if (!enSuelo) tasa *= controlAereo;
 
-        if (rb.linearVelocity != Vector2.zero)
+        float vx = Mathf.MoveTowards(rb.linearVelocity.x, objetivo, tasa * Time.fixedDeltaTime);
+        rb.linearVelocity = new Vector2(vx, rb.linearVelocity.y);
+    }
+
+    private void Saltar()
+    {
+        if (contadorBuffer > 0f && contadorCoyote > 0f)
         {
-            if (direccionMovimiento > 0 && mirandoDerecha == false)
-            {
-                Voltear();
-            }
-            else if (direccionMovimiento < 0 && mirandoDerecha == true)
-            {
-                Voltear();
-            }
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, velocidadSalto);
+            contadorBuffer = 0f;
+            contadorCoyote = 0f; // evita un segundo salto en el mismo intervalo
+            enSuelo = false;
+            bloqueoSuelo = 0.1f;
         }
+    }
+
+    private void AjustarGravedad()
+    {
+        float vy = rb.linearVelocity.y;
+        if (vy < 0f)
+            rb.gravityScale = escalaGravedad * multiplicadorCaida;
+        else if (vy > 0f && !saltoMantenido)
+            rb.gravityScale = escalaGravedad * multiplicadorSaltoCorto;
+        else
+            rb.gravityScale = escalaGravedad;
+
+        if (vy < -velocidadCaidaMaxima)
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, -velocidadCaidaMaxima);
     }
 
     private void Voltear()
     {
         mirandoDerecha = !mirandoDerecha;
-        transform.localScale = new Vector2(transform.localScale.x * -1, transform.localScale.y);
+        if (spriteRenderer != null) spriteRenderer.flipX = !mirandoDerecha;
     }
 
     private void EnSuelo()
     {
-        puedoSaltar = Physics2D.OverlapCircle(controlSuelo.position, rangoColision, layerSuelo);
+        // Justo después de saltar se ignora el suelo un instante para no "re-aterrizar"
+        // mientras el círculo aún lo toca. Los baches del terreno no cuentan como estar en el aire.
+        if (bloqueoSuelo > 0f)
+        {
+            bloqueoSuelo -= Time.fixedDeltaTime;
+            enSuelo = false;
+            return;
+        }
+        enSuelo = Physics2D.OverlapCircle(controlSuelo.position, rangoColision, layerSuelo);
+    }
+
+    private void ActualizarAnimator()
+    {
+        if (animator == null || animator.runtimeAnimatorController == null) return;
+        animator.SetFloat(ParamSpeed, Mathf.Abs(direccionMovimiento));
+        animator.SetFloat(ParamVelY, rb.linearVelocity.y);
+        animator.SetBool(ParamGrounded, enSuelo);
     }
 
     private void OnDrawGizmosSelected()
