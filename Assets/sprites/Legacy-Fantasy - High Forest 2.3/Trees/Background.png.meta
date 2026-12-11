@@ -190,9 +190,9 @@ TextureImporter:
       name: Background_2
       rect:
         serializedVersion: 2
-        x: 112
+        x: 113
         y: 0
-        width: 96
+        width: 94
         height: 256
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -278,9 +278,9 @@ TextureImporter:
       name: Background_6
       rect:
         serializedVersion: 2
-        x: 464
+        x: 465
         y: 0
-        width: 96
+        width: 94
         height: 256
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
